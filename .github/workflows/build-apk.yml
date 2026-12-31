@@ -33,10 +33,12 @@ jobs:
           sudo apt-get update -y
           sudo apt-get install -y python3-pil
 
+          # সব পুরোনো অ্যাডাপ্টিভ ও webp আইকন মুছে ফেলা
           rm -rf app/src/main/res/mipmap-anydpi*
-          find app/src/main/res/mipmap-* -name "ic_launcher*.webp" -delete 2>/dev/null || true
+          find app/src/main/res -type f \( -name "ic_launcher*.webp" -o -name "ic_launcher*.xml" \) -delete 2>/dev/null || true
 
           mkdir -p app/src/main/assets
+          mkdir -p app/src/main/res/drawable
           mkdir -p app/src/main/res/mipmap-mdpi
           mkdir -p app/src/main/res/mipmap-hdpi
           mkdir -p app/src/main/res/mipmap-xhdpi
@@ -47,8 +49,12 @@ jobs:
           cp raw_logo.jpg app/src/main/assets/logo.jpg
 
           python3 - << 'EOF'
+          import os, re
           from PIL import Image
+
           img = Image.open("raw_logo.jpg").convert("RGBA")
+
+          # সব mipmap সাইজে ic_launcher ও ic_launcher_round সেভ করা
           sizes = {
               "mipmap-mdpi": 48,
               "mipmap-hdpi": 72,
@@ -60,7 +66,34 @@ jobs:
               resized = img.resize((size, size), Image.Resampling.LANCZOS)
               resized.save(f"app/src/main/res/{folder}/ic_launcher.png", "PNG")
               resized.save(f"app/src/main/res/{folder}/ic_launcher_round.png", "PNG")
-          print("All launcher icons generated successfully!")
+
+          # drawable-এ থাকা যেকোনো পুরোনো লোগো/নোটিফিকেশন আইকন রিপ্লেস করা
+          icon_192 = img.resize((192, 192), Image.Resampling.LANCZOS)
+          icon_192.save("app/src/main/res/drawable/ic_launcher.png", "PNG")
+          for root, _, files in os.walk("app/src/main/res"):
+              for f in files:
+                  fl = f.lower()
+                  if fl.endswith((".png", ".jpg", ".webp")) and any(k in fl for k in ["logo", "icon", "launcher", "notif"]):
+                      path = os.path.join(root, f)
+                      try:
+                          old = Image.open(path)
+                          sz = old.size
+                      except Exception:
+                          sz = (192, 192)
+                      img.resize(sz, Image.Resampling.LANCZOS).save(path, "PNG")
+
+          # AndroidManifest.xml-এ android:icon ও roundIcon ফোর্স করা
+          manifest_path = "app/src/main/AndroidManifest.xml"
+          if os.path.exists(manifest_path):
+              with open(manifest_path, "r", encoding="utf-8") as mf:
+                  mtxt = mf.read()
+              mtxt = re.sub(r'android:icon="[^"]+"', 'android:icon="@mipmap/ic_launcher"', mtxt)
+              mtxt = re.sub(r'android:roundIcon="[^"]+"', 'android:roundIcon="@mipmap/ic_launcher_round"', mtxt)
+              with open(manifest_path, "w", encoding="utf-8") as mf:
+                  mf.write(mtxt)
+              print("AndroidManifest.xml updated!")
+
+          print("All app & notification icons updated successfully!")
           EOF
 
       - name: Build Debug APK
