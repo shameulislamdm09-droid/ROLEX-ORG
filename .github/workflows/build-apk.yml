@@ -33,6 +33,9 @@ jobs:
           sudo apt-get update -y
           sudo apt-get install -y python3-pil
 
+          rm -rf app/src/main/res/mipmap-anydpi*
+          find app/src/main/res/mipmap-* -name "ic_launcher*.webp" -delete 2>/dev/null || true
+
           mkdir -p app/src/main/assets
           mkdir -p app/src/main/res/mipmap-mdpi
           mkdir -p app/src/main/res/mipmap-hdpi
