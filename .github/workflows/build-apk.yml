@@ -23,12 +23,16 @@ jobs:
           distribution: 'temurin'
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+          cache-disabled: true
 
       - name: Download and Apply App Logo
         run: |
+          sudo apt-get update -y
+          sudo apt-get install -y python3-pil
+
           mkdir -p app/src/main/assets
           mkdir -p app/src/main/res/mipmap-mdpi
           mkdir -p app/src/main/res/mipmap-hdpi
@@ -36,7 +40,7 @@ jobs:
           mkdir -p app/src/main/res/mipmap-xxhdpi
           mkdir -p app/src/main/res/mipmap-xxxhdpi
 
-          curl -L -o raw_logo.jpg "https://i.ibb.co/ym52RNHQ/FB-IMG-1766227684762.jpg"
+          curl -fL -A "Mozilla/5.0" -o raw_logo.jpg "https://i.ibb.co/ym52RNHQ/FB-IMG-1766227684762.jpg"
           cp raw_logo.jpg app/src/main/assets/logo.jpg
 
           python3 - << 'EOF'
