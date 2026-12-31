@@ -1,13 +1,9 @@
-
 name: Build ROLEX ORG APK
 
 on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
-
-permissions:
-  contents: read
 
 jobs:
   build:
@@ -17,90 +13,86 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract ZIP Project
+      - name: Unzip Project (if ZIP uploaded)
         run: |
-          ZIP="ROLEX-ORG-APP-GitHub.zip"
+          if [ -f ROLEX-ORG-APP-GitHub-v2.zip ]; then
+            unzip -o ROLEX-ORG-APP-GitHub-v2.zip
+          elif [ -f ROLEX-ORG-APP-GitHub.zip ]; then
+            unzip -o ROLEX-ORG-APP-GitHub.zip
+          elif [ -f ROLEX-ESPORTS-APP-GitHub-Updated.zip ]; then
+            unzip -o ROLEX-ESPORTS-APP-GitHub-Updated.zip
+          elif [ -f ROLEX-ESPORTS-APP-GitHub.zip ]; then
+            unzip -o ROLEX-ESPORTS-APP-GitHub.zip
+          fi
 
-          if [ ! -f "$ZIP" ]; then
-            echo "ERROR: ZIP file not found!"
-            ls -la
+      - name: Check google-services.json
+        run: |
+          if [ -f google-services.json ] && [ ! -f app/google-services.json ]; then
+            mkdir -p app
+            cp google-services.json app/google-services.json
+          fi
+          if [ ! -f app/google-services.json ]; then
+            echo "ERROR: google-services.json পাওয়া যায়নি! Firebase Console থেকে google-services.json ডাউনলোড করে রিপোজিটরির root বা app/ ফোল্ডারে আপলোড করুন।"
             exit 1
           fi
 
-          mkdir -p project
-          unzip -oq "$ZIP" -d project
-
-          APP_DIR=$(find project -type f -path "*/app/build.gradle" | head -1 | sed 's|/app/build.gradle||')
-
-          if [ -z "$APP_DIR" ]; then
-            echo "ERROR: app/build.gradle not found in ZIP"
-            find project -maxdepth 4 -type f | head -100
-            exit 1
-          fi
-
-          echo "Project found: $APP_DIR"
-          cp -a "$APP_DIR/." .
-
-          test -f app/build.gradle
-          test -f app/src/main/AndroidManifest.xml
-
-      - name: Set App Name and Version
+      - name: Ensure App Name (ROLEX ORG) & Website URL
         run: |
-          python3 - <<'PY'
-          import re
-          from pathlib import Path
+          find app -type f \( -name "*.java" -o -name "*.kt" -o -name "*.xml" -o -name "*.gradle" -o -name "*.json" \) \
+            -exec sed -i 's/rolexscrim\.blogspot\.com/rolexdailyscrim.blogspot.com/gi' {} +
+          find app/src/main -type f \( -name "*.java" -o -name "*.kt" -o -name "*.xml" \) \
+            -exec sed -i 's/ROLEX ESPORTS/ROLEX ORG/g' {} +
+          echo "Verified URL & App Name:"
+          grep -rn "rolexdailyscrim.blogspot.com\|ROLEX ORG" app/src/main/ || true
 
-          for p in Path("app/src/main/res").glob("values*/strings.xml"):
-              s = p.read_text()
-              s = re.sub(
-                  r'(<string name="app_name"[^>]*>).*?(</string>)',
-                  r'\1ROLEX ORG\2', s, count=1, flags=re.S
-              )
-              p.write_text(s)
-
-          p = Path("app/build.gradle")
-          s = p.read_text()
-          s = re.sub(r'versionCode\s+\d+', 'versionCode 22', s, count=1)
-          s = re.sub(r'versionName\s+"[^"]+"', 'versionName "22.0"', s, count=1)
-          p.write_text(s)
-          PY
+      - name: Update App Version to 22.0
+        run: |
+          if [ -f app/build.gradle ]; then
+            sed -i 's/versionCode[[:space:]]\+[0-9]\+/versionCode 22/g' app/build.gradle
+            sed -i 's/versionName[[:space:]]\+"[^"]*"/versionName "22.0"/g' app/build.gradle
+          fi
+          find app/src/main/java -type f \( -name "*.java" -o -name "*.kt" \) \
+            -exec sed -i 's/APP_VERSION[[:space:]]*=[[:space:]]*"[^"]*"/APP_VERSION = "22.0"/g; s/ROLEX_APP\/[0-9.]\+/ROLEX_APP\/22.0/g' {} + 2>/dev/null || true
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           java-version: '17'
-          distribution: temurin
+          distribution: 'temurin'
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+          cache-disabled: true
 
       - name: Download and Apply App Logo
         run: |
           sudo apt-get update -y
           sudo apt-get install -y python3-pil
 
+          # সব পুরোনো অ্যাডাপ্টিভ ও webp আইকন মুছে ফেলা
           rm -rf app/src/main/res/mipmap-anydpi*
-
-          find app/src/main/res -type f \
-            \( -name "ic_launcher*.webp" -o -name "ic_launcher*.xml" \) -delete || true
+          find app/src/main/res -type f \( -name "ic_launcher*.webp" -o -name "ic_launcher*.xml" \) -delete 2>/dev/null || true
 
           mkdir -p app/src/main/assets
           mkdir -p app/src/main/res/drawable
+          mkdir -p app/src/main/res/mipmap-mdpi
+          mkdir -p app/src/main/res/mipmap-hdpi
+          mkdir -p app/src/main/res/mipmap-xhdpi
+          mkdir -p app/src/main/res/mipmap-xxhdpi
+          mkdir -p app/src/main/res/mipmap-xxxhdpi
 
-          curl -fL --retry 3 \
-            -o raw_logo.jpg \
-            "https://i.ibb.co/ym52RNHQ/FB-IMG-1766227684762.jpg"
-
+          curl -fL -A "Mozilla/5.0" -o raw_logo.jpg "https://i.ibb.co/ym52RNHQ/FB-IMG-1766227684762.jpg"
           cp raw_logo.jpg app/src/main/assets/logo.jpg
 
-          python3 - <<'PY'
+          python3 - << 'EOF'
           import os, re
           from PIL import Image
 
           img = Image.open("raw_logo.jpg").convert("RGBA")
 
+          # সব mipmap সাইজে ic_launcher ও ic_launcher_round সেভ করা
           sizes = {
               "mipmap-mdpi": 48,
               "mipmap-hdpi": 72,
@@ -108,41 +100,45 @@ jobs:
               "mipmap-xxhdpi": 144,
               "mipmap-xxxhdpi": 192
           }
-
           for folder, size in sizes.items():
-              os.makedirs(f"app/src/main/res/{folder}", exist_ok=True)
-              icon = img.resize((size, size), Image.Resampling.LANCZOS)
-              icon.save(f"app/src/main/res/{folder}/ic_launcher.png")
-              icon.save(f"app/src/main/res/{folder}/ic_launcher_round.png")
+              resized = img.resize((size, size), Image.Resampling.LANCZOS)
+              resized.save(f"app/src/main/res/{folder}/ic_launcher.png", "PNG")
+              resized.save(f"app/src/main/res/{folder}/ic_launcher_round.png", "PNG")
 
-          img.resize((192,192)).save(
-              "app/src/main/res/drawable/ic_launcher.png"
-          )
+          # drawable-এ থাকা যেকোনো পুরোনো লোগো/আইকন রিপ্লেস করা (vector XML বাদে)
+          icon_192 = img.resize((192, 192), Image.Resampling.LANCZOS)
+          icon_192.save("app/src/main/res/drawable/ic_launcher.png", "PNG")
+          for root, _, files in os.walk("app/src/main/res"):
+              for f in files:
+                  fl = f.lower()
+                  if fl.endswith((".png", ".jpg", ".webp")) and any(k in fl for k in ["logo", "icon", "launcher", "notif"]):
+                      path = os.path.join(root, f)
+                      try:
+                          old = Image.open(path)
+                          sz = old.size
+                      except Exception:
+                          sz = (192, 192)
+                      img.resize(sz, Image.Resampling.LANCZOS).save(path, "PNG")
 
-          manifest = "app/src/main/AndroidManifest.xml"
+          # AndroidManifest.xml-এ android:icon ও roundIcon ফোর্স করা
+          manifest_path = "app/src/main/AndroidManifest.xml"
+          if os.path.exists(manifest_path):
+              with open(manifest_path, "r", encoding="utf-8") as mf:
+                  mtxt = mf.read()
+              mtxt = re.sub(r'android:icon="[^"]+"', 'android:icon="@mipmap/ic_launcher"', mtxt)
+              mtxt = re.sub(r'android:roundIcon="[^"]+"', 'android:roundIcon="@mipmap/ic_launcher_round"', mtxt)
+              with open(manifest_path, "w", encoding="utf-8") as mf:
+                  mf.write(mtxt)
+              print("AndroidManifest.xml updated!")
 
-          with open(manifest, encoding="utf-8") as f:
-              s = f.read()
-
-          s = re.sub(
-              r'android:icon="[^"]+"',
-              'android:icon="@mipmap/ic_launcher"', s
-          )
-          s = re.sub(
-              r'android:roundIcon="[^"]+"',
-              'android:roundIcon="@mipmap/ic_launcher_round"', s
-          )
-
-          with open(manifest, "w", encoding="utf-8") as f:
-              f.write(s)
-          PY
+          print("All app & notification icons updated successfully!")
+          EOF
 
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon
 
-      - name: Upload APK
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: ROLEX-ORG-APK
           path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
