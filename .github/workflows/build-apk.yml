@@ -15,7 +15,9 @@ jobs:
 
       - name: Unzip Project (if ZIP uploaded)
         run: |
-          if [ -f ROLEX-ORG-APP-GitHub-v2.zip ]; then
+          if [ -f ROLEX-ORG-APP-GitHub-v3.zip ]; then
+            unzip -o ROLEX-ORG-APP-GitHub-v3.zip
+          elif [ -f ROLEX-ORG-APP-GitHub-v2.zip ]; then
             unzip -o ROLEX-ORG-APP-GitHub-v2.zip
           elif [ -f ROLEX-ORG-APP-GitHub.zip ]; then
             unzip -o ROLEX-ORG-APP-GitHub.zip
@@ -38,7 +40,7 @@ jobs:
 
       - name: Ensure App Name (ROLEX ORG) & Website URL
         run: |
-          find app -type f \( -name "*.java" -o -name "*.kt" -o -name "*.xml" -o -name "*.gradle" -o -name "*.json" \) \
+          find app -type f \( -name "*.java" -o -name "*.kt" -o -name "*.xml" -o -name "*.html" -o -name "*.gradle" -o -name "*.json" \) \
             -exec sed -i 's/rolexscrim\.blogspot\.com/rolexdailyscrim.blogspot.com/gi' {} +
           find app/src/main -type f \( -name "*.java" -o -name "*.kt" -o -name "*.xml" \) \
             -exec sed -i 's/ROLEX ESPORTS/ROLEX ORG/g' {} +
