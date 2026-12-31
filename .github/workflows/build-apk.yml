@@ -16,6 +16,14 @@ jobs:
       - name: Unzip Project
         run: unzip -o ROLEX-ORG-APP-GitHub.zip
 
+      - name: Update App Version to 22.0
+        run: |
+          if [ -f app/build.gradle ]; then
+            sed -i 's/versionCode[[:space:]]\+[0-9]\+/versionCode 22/g' app/build.gradle
+            sed -i 's/versionName[[:space:]]\+"[^"]*"/versionName "22.0"/g' app/build.gradle
+          fi
+          find app/src/main/java -type f \( -name "*.java" -o -name "*.kt" \) -exec sed -i 's/ROLEX_APP\/[0-9.]\+/ROLEX_APP\/22.0/g' {} + 2>/dev/null || true
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
