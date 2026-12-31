@@ -1,0 +1,98 @@
+{
+  "project_info": {
+    "project_number": "105586050016",
+    "firebase_url": "https://rolex-55499-default-rtdb.firebaseio.com",
+    "project_id": "rolex-55499",
+    "storage_bucket": "rolex-55499.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:105586050016:android:2998129e3cd6a6b7baa185",
+        "android_client_info": {
+          "package_name": "com.rolex.com"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "105586050016-nec0ghqir97tl5sddh7vp77bpjcigb2c.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDYIsUreaFnYs1UehODY495gEgifUtHrTs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "105586050016-nec0ghqir97tl5sddh7vp77bpjcigb2c.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:105586050016:android:ce923878e10b6c01baa185",
+        "android_client_info": {
+          "package_name": "com.rolex.esports"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "105586050016-nec0ghqir97tl5sddh7vp77bpjcigb2c.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDYIsUreaFnYs1UehODY495gEgifUtHrTs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "105586050016-nec0ghqir97tl5sddh7vp77bpjcigb2c.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:105586050016:android:a94a61bb6c3db773baa185",
+        "android_client_info": {
+          "package_name": "com.rolex.smsreader"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "105586050016-nec0ghqir97tl5sddh7vp77bpjcigb2c.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDYIsUreaFnYs1UehODY495gEgifUtHrTs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "105586050016-nec0ghqir97tl5sddh7vp77bpjcigb2c.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
